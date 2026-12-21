@@ -7,13 +7,15 @@ local saved        = redis.call('HMGET', KEYS[1], 'tokens', 'lastRefillMs')
 local tokens       = tonumber(saved[1]) or capacity
 local lastRefillMs = tonumber(saved[2]) or nowMs
 
-local elapsedSeconds = (nowMs - lastRefillMs) / 1000
+local elapsedSeconds = math.max(0, nowMs - lastRefillMs) / 1000
 tokens = math.min(capacity, tokens + elapsedSeconds * refillPerSecond)
 
-local allowed = tokens >= 1
-if allowed then tokens = tokens - 1 end
+if tokens < 1 then
+  return 0
+end
 
+tokens = tokens - 1
 local msToRefillFully = math.ceil(capacity / refillPerSecond * 1000)
 redis.call('HSET', KEYS[1], 'tokens', tostring(tokens), 'lastRefillMs', nowMs)
 redis.call('PEXPIRE', KEYS[1], msToRefillFully + 1000)
-return allowed and 1 or 0
+return 1

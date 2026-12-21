@@ -23,6 +23,12 @@ type SlidingWindow struct {
 }
 
 func NewSlidingWindow(client *redis.Client, limit int, window time.Duration) *SlidingWindow {
+	if limit <= 0 {
+		panic("limiter: limit must be positive")
+	}
+	if window <= 0 {
+		panic("limiter: window must be positive")
+	}
 	return &SlidingWindow{redis: client, limit: limit, window: window}
 }
 

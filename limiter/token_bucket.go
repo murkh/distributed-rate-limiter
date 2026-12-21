@@ -20,6 +20,12 @@ type TokenBucket struct {
 }
 
 func NewTokenBucket(client *redis.Client, refillPerSecond, capacity float64) *TokenBucket {
+	if refillPerSecond <= 0 {
+		panic("limiter: refillPerSecond must be positive")
+	}
+	if capacity <= 0 {
+		panic("limiter: capacity must be positive")
+	}
 	return &TokenBucket{redis: client, refillPerSecond: refillPerSecond, capacity: capacity}
 }
 

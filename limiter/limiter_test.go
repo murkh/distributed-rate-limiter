@@ -16,9 +16,13 @@ func TestAllow(t *testing.T) {
 	}
 	ctx := context.Background()
 	rdb := redis.NewClient(&redis.Options{Addr: addr})
+	defer rdb.Close()
 	if err := rdb.Ping(ctx).Err(); err != nil {
 		t.Skipf("redis unavailable at %s: %v", addr, err)
 	}
+	t.Cleanup(func() {
+		rdb.Del(ctx, "rl:test-a", "rl:test-b", "rlsw:test-a", "rlsw:test-b")
+	})
 	rdb.Del(ctx, "rl:test-a", "rl:test-b", "rlsw:test-a", "rlsw:test-b")
 
 	t.Run("token bucket", func(t *testing.T) { assertLimitsBurstOfTwo(t, ctx, NewTokenBucket(rdb, 1, 2)) })
