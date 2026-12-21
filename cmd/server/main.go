@@ -7,11 +7,13 @@ import (
 	"os"
 	"time"
 
+	"github.com/joho/godotenv"
 	"github.com/murkh/distributed-rate-limiter/limiter"
 	"github.com/redis/go-redis/v9"
 )
 
 func main() {
+	_ = godotenv.Load() // optional .env; real env vars take precedence
 	addr := os.Getenv("REDIS_ADDR")
 	if addr == "" {
 		addr = "localhost:6379"
